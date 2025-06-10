@@ -1,0 +1,67 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"测试execute_step方法的使用
+        
+        测试步骤：
+        1. 初始化页面
+        2. 执行多个测试步骤
+        3. 验证结果
+        
+        预期结果：
+        - 每个步骤都有清晰的描述和截图
+        - 测试执行过程更加标准化
+        ","16687","测试execute_step方法的使用","tests2","Sun Jun 08 23:12:33 CST 2025","passed","Sun Jun 08 23:12:50 CST 2025","TestExample","test_example","",""
+"测试点击SVG盒子和按钮
+        
+        测试步骤：
+        1. 打开提现页面
+        2. 点击SVG盒子
+        3. 点击按钮文本
+        
+        预期结果：
+        - 页面正常响应，没有报错
+        - 每个步骤都有对应的截图记录
+        ","12205","测试点击SVG盒子和按钮","tests2.test_venmo","Sun Jun 08 23:13:59 CST 2025","passed","Sun Jun 08 23:14:11 CST 2025","TestPayout","test_payout_venmo","",""
+"测试复杂场景
+        
+        测试步骤：
+        1. 初始化页面
+        2. 执行多个相关联的测试步骤
+        3. 验证多个结果
+        
+        预期结果：
+        - 复杂场景下的测试步骤清晰可追踪
+        - 每个步骤都有对应的截图记录
+        ","16150","测试复杂场景","tests2","Sun Jun 08 23:12:53 CST 2025","passed","Sun Jun 08 23:13:09 CST 2025","TestExample","test_example","",""
+"测试点击SVG盒子和按钮
+        
+        测试步骤：
+        1. 打开提现页面
+        2. 点击SVG盒子
+        3. 点击按钮文本
+        
+        预期结果：
+        - 页面正常响应，没有报错
+        - 每个步骤都有对应的截图记录
+        ","12276","测试点击SVG盒子和按钮","tests2.test_card","Sun Jun 08 23:13:29 CST 2025","passed","Sun Jun 08 23:13:41 CST 2025","TestPayout","test_payout_card","",""
+"测试点击SVG盒子和按钮
+        
+        测试步骤：
+        1. 打开提现页面
+        2. 点击SVG盒子
+        3. 点击按钮文本
+        
+        预期结果：
+        - 页面正常响应，没有报错
+        - 每个步骤都有对应的截图记录
+        ","11732","测试点击SVG盒子和按钮","tests2.test_paypal","Sun Jun 08 23:13:44 CST 2025","passed","Sun Jun 08 23:13:56 CST 2025","TestPayout","test_payout_paypal","",""
+"测试点击SVG盒子和按钮
+        
+        测试步骤：
+        1. 打开提现页面
+        2. 点击SVG盒子
+        3. 点击按钮文本
+        
+        预期结果：
+        - 页面正常响应，没有报错
+        - 每个步骤都有对应的截图记录
+        ","11156","测试点击SVG盒子和按钮","tests2.test_ach","Sun Jun 08 23:13:13 CST 2025","passed","Sun Jun 08 23:13:24 CST 2025","TestPayout","test_payout_ach","",""

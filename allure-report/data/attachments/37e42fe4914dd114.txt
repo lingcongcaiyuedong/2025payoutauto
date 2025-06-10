@@ -1,0 +1,13 @@
+正在发送请求获取H5 URL... (尝试 1/2)
+API响应:
+{
+  "code": 200,
+  "data": {
+    "h5Token": "dLM6AKyZLT4",
+    "h5Url": "https://payout-h5-test.xtgpay.com/105/dLM6AKyZLT4"
+  },
+  "message": "Operation Successful",
+  "timestamp": 1749395574226
+}
+
+成功获取H5 URL: https://payout-h5-test.xtgpay.com/105/dLM6AKyZLT4
