@@ -3,7 +3,11 @@ import requests
 import json
 import time
 import os
+from datetime import datetime
 
+now = datetime.now()
+now.strftime("%m%d%H%M")
+userid = now.strftime("%m%d%H%M")
 
 def get_h5_url(disable_proxy=True, max_retries=3, fallback_url=None):
     """
@@ -35,7 +39,7 @@ def get_h5_url(disable_proxy=True, max_retries=3, fallback_url=None):
             "lastName": "qukua",
             "phone": "18124086678",
             "role": "PRIVATE",
-            "userId": 15632446,
+            "userId": userid,
             "vipLevel": 2
         },
         "balanceAmount": 1000.3350,

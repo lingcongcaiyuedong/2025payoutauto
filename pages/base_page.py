@@ -143,6 +143,7 @@ class BasePage:
                 self.driver.execute_script("arguments[0].click();", elements[index])
             else:
                 raise IndexError(f"索引{index}超出元素列表范围(0-{len(elements)-1})")
+
         return self
     
     def input_text(self, locator, text):
@@ -159,28 +160,62 @@ class BasePage:
         """
         with allure.step(f"在元素{locator}中输入文本: {text}"):
             element = self.find_element(locator)
-            element.clear()
+            # 使用多种方式清空输入框，确保输入框完全清空
+            try:
+                # 使用JavaScript清空
+                self.driver.execute_script("arguments[0].value = '';", element)
+                # 使用clear方法清空
+                element.clear()
+                # 额外检查是否清空成功
+                current_value = element.get_attribute('value')
+                if current_value:
+                    # 如果仍有值，使用键盘操作清空
+                    from selenium.webdriver.common.keys import Keys
+                    element.send_keys(Keys.CONTROL + "a")
+                    element.send_keys(Keys.DELETE)
+            except Exception as e:
+                print(f"清空输入框时出错: {e}")
+            # 输入新文本
             element.send_keys(text)
         return self
 
     def inputs_text(self, locator, index, text):
-        """在元素中输入文本
+        """在指定索引的元素中输入文本
 
-        就像是在输入框中敲击键盘
+        就像是在多个相同类型的输入框中选择一个进行输入
 
         Args:
             locator (tuple): 元素定位器，格式为(定位方式, 定位值)
+            index (int): 元素索引
             text (str): 要输入的文本
 
         Returns:
             BasePage: 当前页面对象，支持链式调用
+            
+        Raises:
+            IndexError: 如果索引超出元素列表范围
         """
 
-        with allure.step(f"在元素{locator}中输入文本: {text}"):
+        with allure.step(f"在第{index}个元素{locator}中输入文本: {text}"):
             elements = self.find_elements(locator)
             if index < len(elements):
                 element = elements[index]
-                element.clear()
+                # 使用多种方式清空输入框，确保输入框完全清空
+                try:
+                    # 使用JavaScript清空
+                    self.driver.execute_script("arguments[0].value = '';", element)
+                    # 使用clear方法清空
+                    element.clear()
+                    # 额外检查是否清空成功
+                    current_value = element.get_attribute('value')
+                    if current_value:
+                        # 如果仍有值，使用键盘操作清空
+                        from selenium.webdriver.common.keys import Keys
+                        element.send_keys(Keys.CONTROL + "a")
+                        element.send_keys(Keys.DELETE)
+                except Exception as e:
+                    print(f"清空输入框时出错: {e}")
+                # 输入新文本
                 element.send_keys(text)
             else:
                 raise IndexError(f"索引{index}超出元素列表范围(0-{len(elements)-1})")
@@ -267,21 +302,73 @@ class BasePage:
         Returns:
             str: 截图保存路径
         """
+        # 获取项目根目录的绝对路径
+        project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        
         # 创建screenshots目录（如果不存在）
-        screenshots_dir = os.path.join(os.getcwd(), 'screenshots')
+        screenshots_dir = os.path.join(project_root, 'screenshots')
         os.makedirs(screenshots_dir, exist_ok=True)
+        
+        # 获取当前日期，用于创建日期子目录
+        today = datetime.now().strftime("%Y-%m-%d")
+        date_dir = os.path.join(screenshots_dir, today)
+        os.makedirs(date_dir, exist_ok=True)
+        
+        # 获取当前测试类名，用于创建子目录
+        import inspect
+        import sys
+        test_class_name = None
+        test_method_name = None
+        
+        # 遍历调用栈，查找测试类和测试方法
+        for frame_record in inspect.stack():
+            if frame_record.frame.f_locals.get('self') and 'test_' in frame_record.frame.f_code.co_name:
+                test_instance = frame_record.frame.f_locals.get('self')
+                test_class_name = test_instance.__class__.__name__
+                test_method_name = frame_record.frame.f_code.co_name
+                break
+        
+        # 如果找到测试类名，则创建对应的子目录
+        if test_class_name:
+            # 在日期目录下创建测试类目录
+            test_class_dir = os.path.join(date_dir, test_class_name)
+            os.makedirs(test_class_dir, exist_ok=True)
+            
+            # 如果找到测试方法名，则创建对应的子目录
+            if test_method_name:
+                test_screenshots_dir = os.path.join(test_class_dir, test_method_name)
+                os.makedirs(test_screenshots_dir, exist_ok=True)
+            else:
+                test_screenshots_dir = test_class_dir
+        else:
+            # 如果没有找到测试类名，使用日期目录
+            test_screenshots_dir = date_dir
+        
+        # 处理文件名，替换无效字符
+        if name:
+            # 替换Windows文件系统中不允许的字符
+            name = name.replace('/', '_').replace('\\', '_').replace(':', '_')\
+                .replace('*', '_').replace('?', '_').replace('"', '_')\
+                .replace('<', '_').replace('>', '_').replace('|', '_')
         
         # 生成截图文件名
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         screenshot_name = f"{name}_{timestamp}.png" if name else f"screenshot_{timestamp}.png"
-        screenshot_path = os.path.join(screenshots_dir, screenshot_name)
+        screenshot_path = os.path.join(test_screenshots_dir, screenshot_name)
         
         # 保存截图
         with allure.step(f"截取屏幕截图: {screenshot_name}"):
             self.driver.save_screenshot(screenshot_path)
+            
+            # 获取当前URL，添加到Allure报告中
+            current_url = self.driver.current_url
+            
+            # 创建更详细的截图描述
+            screenshot_description = f"测试类: {test_class_name or '未知'} | 文件: {screenshot_name} | URL: {current_url}"
+            
             allure.attach(
                 self.driver.get_screenshot_as_png(),
-                name=screenshot_name,
+                name=screenshot_description,
                 attachment_type=allure.attachment_type.PNG
             )
         
@@ -345,3 +432,4 @@ class BasePage:
             time.sleep(0.5)
             
         return self
+

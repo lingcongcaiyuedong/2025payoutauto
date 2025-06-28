@@ -1,7 +1,11 @@
 # 💰 支付页面类 💰
 # 这个类封装了支付页面的所有操作
 # 就像是把支付页面上的所有按钮和输入框都整理好，方便测试使用
-
+import time
+from config.audit import send_audit_request
+import requests
+import allure
+import json
 import allure
 from selenium.webdriver.common.by import By
 from pages.base_page import BasePage
@@ -16,6 +20,7 @@ class PayoutPage(BasePage):
     # BUTTON_TEXT = (By.XPATH, '//svg[@class="icon"]/p[@id="5462"]')
     # BUTTON_TEXT = (By.CSS_SELECTOR, 'svg.icon p[id="5462"]')
     INPUT_TEXT = (By.CLASS_NAME, "van-field__control")
+    TIP_TEXT = (By.CLASS_NAME, "tip")
 
     def __init__(self, driver):
         """初始化支付页面
@@ -25,7 +30,9 @@ class PayoutPage(BasePage):
         """
         super().__init__(driver)
         # 页面URL路径，将与BASE_URL拼接
+        self.order_id = None
         self.page_path = "103/zMuzMj8QXpc"
+
     
     def open_payout_page(self):
         """打开支付页面
@@ -108,3 +115,58 @@ class PayoutPage(BasePage):
             # 等待操作响应
             self.sleep(2)
         return self
+
+    def get_tips_text(self,index=0):
+        """获取元素文本
+
+        就像是阅读页面上的文字
+
+        Args:
+            locator (tuple): 元素定位器，格式为(定位方式, 定位值)
+
+        Returns:
+            str: 元素文本
+        """
+        with allure.step(f"获取元素文本: {self.TIP_TEXT}"):
+            return self.find_elements(self.TIP_TEXT)[0].text
+
+    def get_order_text(self, locator):
+        """获取元素文本
+
+        就像是阅读页面上的文字
+
+        Args:
+            locator (tuple): 元素定位器，格式为(定位方式, 定位值)
+
+        Returns:
+            str: 元素文本
+        """
+        with allure.step(f"获取元素文本: {locator}"):
+            self.text_redits = self.find_element(locator).text
+            print(self.text_redits)
+            self.order_id = self.text_redits.split(' ')[1]
+            print(self.order_id)
+            send_audit_request(orderid=self.order_id, disable_proxy=True)
+            return self
+
+    def get_order_status(self, locator):
+        """获取元素文本
+
+        就像是阅读页面上的文字
+
+        Args:
+            locator (tuple): 元素定位器，格式为(定位方式, 定位值)
+
+        Returns:
+            str: 元素文本
+        """
+        with allure.step(f"获取元素文本: {locator}"):
+            self.text_status = self.find_element(locator).text
+            print("这是text_status")
+            print(self.text_status)
+            return self.text_status
+
+
+
+    def reload_h5page(self):
+        self.execute_script("location.reload();")
