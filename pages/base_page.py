@@ -48,9 +48,35 @@ class BasePage:
         # full_url = f"{self.BASE_URL}/{url_path}" if url_path else self.BASE_URL
         full_url = get_h5_url(disable_proxy=True, max_retries=2)
         with allure.step(f"打开页面: {full_url}"):
+            self.driver.execute_cdp_cmd("Network.enable", {})
             self.driver.get(full_url)
         return self
-    
+
+    # 监听请求发送（可获取请求参数）
+    def handle_request(self,params):
+        request = params["request"]
+        print(f"请求URL: {request['url']}")
+        print(f"请求方法: {request['method']}")
+        print(f"请求参数: {request.get('postData', '无')}\n")
+
+    # 监听响应接收（可获取返回数据）
+    def handle_response(self,params):
+        request_id = params["requestId"]
+        # 获取响应详情
+        response = self.driver.execute_cdp_cmd(
+            "Network.getResponseBody", {"requestId": request_id}
+        )
+        print(f"响应URL: {params['response']['url']}")
+        print(f"响应状态: {params['response']['status']}")
+        print(f"响应数据: {response['body'][:500]}...\n")  # 打印前500字符
+
+    # # 注册事件回调
+    # driver.add_cdp_listener("Network.requestWillBeSent", handle_request)
+    # driver.add_cdp_listener("Network.responseReceived", handle_response)
+
+
+
+
     def find_element(self, locator):
         """查找元素
         

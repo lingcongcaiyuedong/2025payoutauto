@@ -42,6 +42,10 @@ traeh5test/
 
 就像是把网页上的每个按钮、输入框都做了标记，测试时直接说"点击登录按钮"就行，不用关心这个按钮在哪里、怎么找到它。
 
+### 2. 高级日志系统
+
+集成了强大的TestLogger日志系统，支持按测试用例分组记录日志、实时控制台输出（带颜色）、自动保存日志文件、导出HTML日志报告、记录步骤执行时间等功能，大幅提升测试调试和问题分析效率。
+
 **BasePage类核心方法：**
 
 ```python
@@ -255,6 +259,145 @@ class LoginPage(BasePage):
         return self
 ```
 
+### 使用日志系统
+
+框架集成了强大的TestLogger日志系统，提供了丰富的日志功能，帮助开发人员更好地调试和分析测试过程。
+
+#### 基本用法
+
+```python
+from utils.logger import TestLogger
+
+# 记录不同级别的日志
+TestLogger.debug("这是一条调试日志")
+TestLogger.info("这是一条信息日志")
+TestLogger.warning("这是一条警告日志")
+TestLogger.error("这是一条错误日志")
+TestLogger.critical("这是一条严重错误日志")
+
+# 使用日志步骤装饰器
+@TestLogger.log_step("登录操作")
+def login(username, password):
+    TestLogger.info(f"使用用户名 {username} 登录")
+    # 登录操作代码
+    TestLogger.info("登录成功")
+```
+
+#### 高级功能
+
+1. **按测试用例分组记录日志**
+
+   日志系统会自动识别当前测试用例，并将日志按测试用例分组存储，方便查看和分析。
+
+2. **自动保存日志到文件**
+
+   日志会自动保存到logs目录下，按日期和测试类名组织，文件名包含测试方法名和时间戳。
+
+3. **导出HTML日志报告**
+
+   ```python
+   # 导出所有测试用例的日志为HTML报告
+   html_path = TestLogger.export_all_logs_to_html()
+   print(f"HTML日志报告路径: {html_path}")
+   ```
+
+4. **记录步骤执行时间**
+
+   使用`@TestLogger.log_step`装饰器可以自动记录步骤的开始、结束和执行时间。
+
+5. **集成Allure报告**
+
+   日志会自动附加到Allure报告中，方便查看和分析。
+
+#### 在测试用例中使用
+
+```python
+import pytest
+import allure
+from utils.logger import TestLogger
+from pages.login_page import LoginPage
+from tests.test_base import TestBase
+
+@allure.feature("登录功能")
+class TestLogin(TestBase):
+    
+    @allure.story("成功登录")
+    @allure.title("使用有效凭据登录")
+    @TestLogger.log_step("测试有效凭据登录")
+    def test_login_success(self):
+        """测试使用有效凭据登录"""
+        TestLogger.info("开始登录测试")
+        login_page = LoginPage(self.driver)
+        
+        # 执行登录操作
+        TestLogger.info("执行登录操作")
+        login_page.login("test_user", "password123")
+        
+        # 断言登录成功
+        TestLogger.info("验证登录结果")
+        assert "dashboard" in self.driver.current_url
+        self.take_screenshot("登录成功")
+        TestLogger.info("测试完成")
+```
+
+### 使用execute_step方法
+
+框架提供了`execute_step`方法，用于标准化测试步骤的执行，自动处理Allure步骤记录、截图和异常处理。
+
+#### 基本用法
+
+```python
+def execute_step(self, step_description, step_number, action_func, *args, **kwargs):
+    """执行测试步骤并记录
+    
+    Args:
+        step_description (str): 步骤描述
+        step_number (int): 步骤序号
+        action_func (callable): 要执行的操作函数
+        *args: 传递给操作函数的位置参数
+        **kwargs: 传递给操作函数的关键字参数
+        
+    Returns:
+        任何操作函数返回的结果
+    """
+```
+
+#### 使用示例
+
+```python
+# 初始化页面对象
+payout_page = PayoutPage(self.driver)
+
+# 使用execute_step执行测试步骤
+self.execute_step("打开提现页面", 1, payout_page.open_payout_page)
+self.execute_step("点击SVG盒子", 2, payout_page.click_svg_box, index=1)
+self.execute_step("输入金额", 3, payout_page.input_input_amount, index=0, amount=21)
+```
+
+#### 优势
+
+1. **代码简洁性**：减少了重复代码，使测试用例更加简洁明了
+2. **标准化**：统一了测试步骤的执行方式，提高了测试代码的一致性
+3. **可维护性**：集中管理测试步骤的执行逻辑，便于后续维护和扩展
+4. **可读性**：每个步骤都有清晰的描述和序号，提高了测试用例的可读性
+5. **异常处理**：统一处理异常情况，自动截图记录错误状态
+
+#### 高级用法
+
+可以将相关的步骤组合在一起：
+
+```python
+# 第一组操作
+with allure.step("执行第一组操作"):
+    self.execute_step("打开提现页面", 1, payout_page.open_payout_page)
+    self.execute_step("点击SVG盒子", 2, payout_page.click_svg_box, index=1)
+
+# 第二组操作
+with allure.step("执行第二组操作"):
+    self.execute_step("点击按钮文本", 3, payout_page.click_button_text)
+    self.execute_step("点击输入金额框", 4, payout_page.click_input_amount, index=0)
+```
+
 ### 编写测试用例
 
 1. 在tests目录下创建新的测试类，继承TestBase类
@@ -274,12 +417,14 @@ class TestLogin(TestBase):
         """测试使用有效凭据登录"""
         login_page = LoginPage(self.driver)
         
-        # 执行登录操作
-        login_page.login("test_user", "password123")
+        # 使用execute_step执行测试步骤
+        self.execute_step("打开登录页面", 1, login_page.open, login_page.page_path)
+        self.execute_step("输入用户名", 2, login_page.input_text, login_page.USERNAME_INPUT, "test_user")
+        self.execute_step("输入密码", 3, login_page.input_text, login_page.PASSWORD_INPUT, "password123")
+        self.execute_step("点击登录按钮", 4, login_page.click, login_page.LOGIN_BUTTON)
         
         # 断言登录成功
         assert "dashboard" in self.driver.current_url
-        self.take_screenshot("登录成功")
 ```
 
 ### 运行测试

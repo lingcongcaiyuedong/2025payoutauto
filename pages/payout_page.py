@@ -47,7 +47,7 @@ class PayoutPage(BasePage):
             # 等待页面加载完成
             self.sleep(3)
             # 隐藏vConsole
-            self.hide_vconsole()
+            # self.hide_vconsole()
             return self
     
     def click_svg_box(self, index=1):
@@ -148,6 +148,26 @@ class PayoutPage(BasePage):
             print(self.order_id)
             send_audit_request(orderid=self.order_id, disable_proxy=True)
             return self
+
+    def get_order_text_use(self, locator):
+        """获取元素文本
+
+        就像是阅读页面上的文字
+
+        Args:
+            locator (tuple): 元素定位器，格式为(定位方式, 定位值)
+
+        Returns:
+            str: 元素文本
+        """
+        with allure.step(f"获取元素文本: {locator}"):
+            self.text_redits = self.find_element(locator).text
+            print(self.text_redits)
+            self.order_id = self.text_redits.split(' ')[1]
+            print(self.order_id)
+            send_audit_request(orderid=self.order_id, disable_proxy=True)
+            return self
+
 
     def get_order_status(self, locator):
         """获取元素文本

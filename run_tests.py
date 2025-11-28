@@ -5,8 +5,9 @@
 此脚本是测试执行的入口点，主要功能：
 1. 提供命令行界面运行测试用例
 2. 自动生成Allure测试报告
-3. 自动打开浏览器查看测试报告
-4. 提供详细的执行日志和错误处理
+3. 自动生成HTML日志报告
+4. 自动打开浏览器查看测试报告
+5. 提供详细的执行日志和错误处理
 """
 
 import os
@@ -14,6 +15,7 @@ import sys
 import time
 import subprocess
 import webbrowser
+from utils.logger import TestLogger
 
 
 def run_tests():
@@ -89,7 +91,7 @@ def run_tests():
             print(f"执行命令: {' '.join(allure_cmd)}")
 
             # 执行命令生成报告
-            subprocess.run(allure_cmd, check=True,encoding='etf-8')
+            subprocess.run(allure_cmd, check=True,encoding='utf-8')
             print("Allure报告生成成功！")
 
             # 自动打开浏览器查看报告
@@ -101,6 +103,19 @@ def run_tests():
             # 使用默认浏览器打开报告
             webbrowser.open(f"file://{report_path}")
             print("已在浏览器中打开测试报告")
+            
+            # 导出日志HTML报告
+            try:
+                print("\n=================== 生成日志HTML报告 ===================\n")
+                log_html_path = TestLogger.export_all_logs_to_html()
+                print(f"日志HTML报告生成成功：{log_html_path}")
+                
+                # 打开日志HTML报告
+                webbrowser.open(f"file://{log_html_path}")
+                print("已在浏览器中打开日志HTML报告")
+            except Exception as e:
+                print(f"警告：生成日志HTML报告时出错: {str(e)}")
+                print("继续执行其他操作...")
 
         except FileNotFoundError:
             # 处理allure命令未找到的情况

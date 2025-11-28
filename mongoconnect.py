@@ -16,7 +16,7 @@ try:
     collection = db['h5_payout_user_bind_data']
 
     # 查询条件
-    query = {"uniqueId": "Cong0627001@test.com"}
+    query = {"uniqueId": {"$regex": "4242"}, "productId": 9021}
 
     # 1. 先查询数据是否存在
     existing_data = collection.find_one(query)
